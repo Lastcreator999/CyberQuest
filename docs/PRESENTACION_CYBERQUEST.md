@@ -1,6 +1,6 @@
 # CyberQuest: presentación técnica
 
-Guion por diapositivas. Fuente: `graphify-out/GRAPH_REPORT.md` y `graphify-out/graph.json` (568 nodos, 1551 aristas, 40 comunidades tras sumar `supabase/schema.sql`). Solo se abrió código para confirmar el cálculo de XP y las columnas y políticas del esquema.
+Guion por diapositivas, armado a partir del análisis del código fuente y del esquema de Supabase.
 
 ---
 
@@ -92,7 +92,7 @@ En pantalla:
 | `Header()` | 24 | Encabezado con volver |
 | `Mono()` | 22 | Texto monoespaciado (estética terminal) |
 
-Recurso: captura de `graphify-out/graph.html` con estos nodos resaltados.
+Recurso: diagrama de `useJuego` y el kit de UI con sus conexiones.
 
 Notas del presentador:
 Seis de los nodos más conectados están en `src/components/ui.tsx`. Es un kit de UI propio que usan todas las pantallas, y por eso la app tiene un aspecto uniforme. `useJuego` tiene más conexiones que cualquier otro nodo porque toda pantalla que muestra o cambia progreso pasa por él. `DueloOnline()` es la función más compleja del proyecto: llama a 23 piezas distintas, entre ellas búsqueda de rival, suscripción en tiempo real, corrección del desfase de reloj, retos CTF, sonido, vibración y el kit de UI.
@@ -109,7 +109,7 @@ En pantalla:
 - Es el único camino entre la UI y SQLite/Supabase
 
 Notas del presentador:
-En el grafo, `useJuego` tiene 47 aristas. 26 van a la comunidad "Acceso, perfil e insignias": `Acceso()`, `Perfil()` y `RootLayout()`, además de las funciones que el store llama hacia abajo. Esas son la base local (`initDB`, `guardarProgreso`, `getProgreso`, `kvSet`, `borrarTodo`), la sincronización (`subirProgreso`, `bajarProgreso`, `subirEvaluacion`), la autenticación (`sesionActual`, `actualizarAvatar`) y la puntuación (`calcularXP`, `calcularEstrellas`, `nivelDesdeXP`). 16 aristas van a "Pantallas y navegación": `Bienvenida`, `Historia`, `Briefing`, `RetoPantalla`, `Resultado`, `Arena`, `Ranking` y `Evaluacion` leen el store. 5 van a "Agente y duelos CTF": `CrearAgente`, `DueloLocal` y `DueloOnline`.
+En el código, `useJuego` tiene 47 conexiones. 26 van a la comunidad "Acceso, perfil e insignias": `Acceso()`, `Perfil()` y `RootLayout()`, además de las funciones que el store llama hacia abajo. Esas son la base local (`initDB`, `guardarProgreso`, `getProgreso`, `kvSet`, `borrarTodo`), la sincronización (`subirProgreso`, `bajarProgreso`, `subirEvaluacion`), la autenticación (`sesionActual`, `actualizarAvatar`) y la puntuación (`calcularXP`, `calcularEstrellas`, `nivelDesdeXP`). 16 aristas van a "Pantallas y navegación": `Bienvenida`, `Historia`, `Briefing`, `RetoPantalla`, `Resultado`, `Arena`, `Ranking` y `Evaluacion` leen el store. 5 van a "Agente y duelos CTF": `CrearAgente`, `DueloLocal` y `DueloOnline`.
 Las pantallas no llaman directo a la base de datos ni a Supabase, y por eso `useJuego` queda como puente. El store guarda en SQLite, calcula insignias y nivel, y sincroniza en segundo plano si hay sesión. Si mañana cambia la base, solo hay que tocar `useJuego` y `db`. El reporte sugiere partir esta comunidad porque su cohesión es baja (0,07). Una opción razonable es separar el store en partes (progreso, sesión, duelos) sin cambiar su interfaz.
 
 ---
@@ -129,7 +129,7 @@ En pantalla:
 10. Pruebas del motor y build con EAS
 
 Notas del presentador:
-El orden sale de las dependencias del grafo, no del historial de git (hay un solo commit). Las piezas de abajo, como el kit de UI, el contenido y el motor, no dependen de nada del proyecto. El store depende de la base y del motor, y las pantallas dependen del store. El modo en línea se apoya en todo lo anterior y además es opcional, así que tiene sentido que haya llegado al final. El documento `AUDIO_Y_AVATARES.md` habla de una "v1.1", lo que confirma que audio y avatares se agregaron después de la primera versión jugable.
+El orden sale de las dependencias del código, no del historial de git (hay un solo commit). Las piezas de abajo, como el kit de UI, el contenido y el motor, no dependen de nada del proyecto. El store depende de la base y del motor, y las pantallas dependen del store. El modo en línea se apoya en todo lo anterior y además es opcional, así que tiene sentido que haya llegado al final. El documento `AUDIO_Y_AVATARES.md` habla de una "v1.1", lo que confirma que audio y avatares se agregaron después de la primera versión jugable.
 
 ---
 
@@ -174,7 +174,7 @@ En pantalla:
 - Efectos: `Cursor`, `TextoTecleado`, `PistaSheet`
 
 Notas del presentador:
-Cada archivo dentro de `src/app/` es una ruta. `(tabs)` agrupa las cuatro pestañas principales. `mision/[id]`, `reto/[id]` y `resultado/[id]` son rutas dinámicas que reciben el id de la misión. `PistaSheet` es la hoja que se abre para pedir pistas, y cada pista resta XP. `Cursor` y `TextoTecleado` dan el efecto de terminal con cursor parpadeante y texto que se escribe solo. `AvisoLegal` aparece en contenidos sensibles. El APK v4 incluye cambios posteriores al código local y al grafo: las pestañas `Historia` y `Arena` del código ahora se llaman Aprender y Practicar. La pestaña Aprender suma arriba la racha, las vidas y una meta diaria de XP.
+Cada archivo dentro de `src/app/` es una ruta. `(tabs)` agrupa las cuatro pestañas principales. `mision/[id]`, `reto/[id]` y `resultado/[id]` son rutas dinámicas que reciben el id de la misión. `PistaSheet` es la hoja que se abre para pedir pistas, y cada pista resta XP. `Cursor` y `TextoTecleado` dan el efecto de terminal con cursor parpadeante y texto que se escribe solo. `AvisoLegal` aparece en contenidos sensibles. El APK v4 incluye cambios posteriores al código local: las pestañas `Historia` y `Arena` del código ahora se llaman Aprender y Practicar. La pestaña Aprender suma arriba la racha, las vidas y una meta diaria de XP.
 
 ---
 
@@ -283,20 +283,8 @@ Notas del presentador:
 La captura `test.jpg.jpeg` muestra la misión "Código del agente" con 3 estrellas, 0 pistas, 25 segundos y +0 XP. En el código actual eso no debería pasar: la misión da 100 XP de base y `calcularXP(100, 0)` devuelve 100. Antes de tratarlo como bug hay que reproducirlo. Puede venir de una build vieja o de que el parámetro `xp` no llegó a la ruta `resultado/[id]`.
 En la misma captura, el texto de la lección se lee mal sobre el fondo oscuro, y conviene subir el contraste.
 El ícono monocromo de Android se renderizó como un cuadrado blanco sin el glifo `>_`. Si el glifo es blanco sobre transparente puede ser solo un problema de visualización, pero hay que verlo en un Android 13 o superior con íconos temáticos activados.
-El esquema de Supabase ya está en el grafo. La tabla local de progreso tiene `mejor_tiempo` y la remota no, así que el mejor tiempo no se respalda en la nube ni se recupera en otro dispositivo.
+La tabla local de progreso tiene `mejor_tiempo` y la remota no, así que el mejor tiempo no se respalda en la nube ni se recupera en otro dispositivo.
 La cohesión baja de la comunidad central coincide con lo de la diapositiva 7: `useJuego` concentra demasiadas responsabilidades.
-
----
-
-## Diapositiva 18. Mapa del proyecto (grafo)
-
-En pantalla:
-- `graphify-out/graph.html`: 568 nodos, 40 comunidades
-- Comunidades principales: pantallas, acceso/perfil, duelos, motor, audio
-- Conexiones entre docs y código detectadas por el análisis
-
-Notas del presentador:
-Conviene mostrar el grafo en vivo, abierto en el navegador, y hacer zoom sobre `useJuego` para que se vean las tres comunidades que une. También sirve mostrar el grupo de `ui.tsx` en el centro, con todas las pantallas alrededor. El reporte detectó relaciones entre documentos: los ajustes de sonido del documento de audio usan la misma base SQLite que describe el README, y el APK de la guía de instalación sale del flujo de EAS que fija `AGENTS.md`.
 
 ---
 
@@ -310,7 +298,6 @@ Conviene mostrar el grafo en vivo, abierto en el navegador, y hacer zoom sobre `
 | `assets/favicon.png` | Versión web del logo | 4 (soporte web) |
 | `assets/android-icon-monochrome.png` | Capa monocroma, se ve vacía | 17 |
 | `test.jpg.jpeg` | Pantalla "Misión completada" | 15 (cómo luce) y 17 (bug de XP, contraste) |
-| `graphify-out/graph.html` | Grafo interactivo | 6, 7 y 18 |
 | `docs/screenshots/reto-terminal.png` | Contrarreloj con `TerminalView`, chips de comandos y pista del paso 1 | 10 |
 | `docs/screenshots/duelo-online.png` | Duelo vs byte_bot: marcador, barras de progreso, temporizador y terminal | 16 |
 | `supabase/schema.sql` (diagrama de tablas) | 6 tablas, RLS y funciones RPC | 12 bis |

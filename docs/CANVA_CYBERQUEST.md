@@ -63,7 +63,7 @@
 - `T`, `Button`, `Card`, `Screen`, `Header`, `Mono`: kit de UI
 - `DueloOnline`: llama a 23 piezas distintas
 
-*[Visual recomendado]: captura de `graphify-out/graph.html` con estos nodos resaltados*
+*[Visual recomendado]: diagrama de `useJuego` en el centro con el kit de UI alrededor*
 *[Layout Canva]: imagen grande con tabla chica al costado*
 
 ---
@@ -75,7 +75,7 @@
 - 5 con agente y duelos
 - Único camino entre UI y datos
 
-*[Visual recomendado]: zoom del grafo sobre `useJuego` y sus tres comunidades*
+*[Visual recomendado]: diagrama de `useJuego` con sus tres grupos de conexiones*
 *[Layout Canva]: nodo central con tres ramas de color*
 
 ---
@@ -211,17 +211,6 @@
 
 ---
 
-# Mapa del proyecto
-
-- 568 nodos y 40 comunidades
-- Kit de UI en el centro
-- Conexiones entre docs y código
-
-*[Visual recomendado]: `graphify-out/graph.html` en vivo o captura completa*
-*[Layout Canva]: imagen a pantalla completa con título superpuesto*
-
----
-
 ## Guion oral por diapositiva
 
 **1. CyberQuest.** Es una app educativa de ciberseguridad con forma de juego. El jugador crea un agente, avanza por misiones, resuelve retos de terminal y CTF, y compite en duelos. Funciona sin conexión y tiene un modo en línea opcional.
@@ -238,13 +227,13 @@
 
 **7. useJuego une todo.** Ninguna pantalla habla directo con SQLite ni con Supabase. El store guarda, calcula insignias y nivel, y sincroniza en segundo plano. Por eso conecta acceso y perfil, pantallas y duelos. La cohesión de su comunidad es baja (0,07), señal de que conviene partirlo en progreso, sesión y duelos.
 
-**8. Orden de construcción.** El orden sale de las dependencias del grafo, porque el repositorio tiene un solo commit. Primero las piezas sin dependencias (UI, contenido, motor), después la base y el store, y al final el modo en línea, que es opcional. El documento de audio y avatares se llama "v1.1", así que esas partes llegaron después.
+**8. Orden de construcción.** El orden sale de las dependencias del código, porque el repositorio tiene un solo commit. Primero las piezas sin dependencias (UI, contenido, motor), después la base y el store, y al final el modo en línea, que es opcional. El documento de audio y avatares se llama "v1.1", así que esas partes llegaron después.
 
 **9. Estado y persistencia local.** `completarMision` calcula estrellas y XP, guarda la fila, recalcula insignias y avisa si hubo subida de nivel. Si hay sesión sincroniza sin esperar. `db.web.ts` tiene la misma API que `db.ts` y Expo elige el archivo según la plataforma.
 
 **10. Motor de retos.** La terminal interpreta comandos sobre un árbol de carpetas en memoria. Los retos de código se revisan por patrones para no ejecutar código arbitrario en el teléfono. La XP es la base menos un costo por pista, con mínimo de la mitad. Subir del nivel n al n+1 cuesta 250 × (n + 1) XP.
 
-**11. Pantallas y kit de UI.** Cada archivo en `src/app/` es una ruta. `(tabs)` agrupa las cuatro pestañas: Aprender, Practicar, Ranking y Perfil. El APK v4 incluye cambios posteriores al código local y al grafo: las pestañas `Historia` y `Arena` del código ahora se llaman Aprender y Practicar. Misión, reto y resultado son rutas dinámicas por id. Cada pista que se pide en `PistaSheet` resta XP.
+**11. Pantallas y kit de UI.** Cada archivo en `src/app/` es una ruta. `(tabs)` agrupa las cuatro pestañas: Aprender, Practicar, Ranking y Perfil. El APK v4 incluye cambios posteriores al código local: las pestañas `Historia` y `Arena` del código ahora se llaman Aprender y Practicar. Misión, reto y resultado son rutas dinámicas por id. Cada pista que se pide en `PistaSheet` resta XP.
 
 **12. Agente, duelos y modo en línea.** `buscarDuelo` mete al jugador en la cola. Cuando hay rival, `suscribirDuelo` escucha los cambios por Realtime. Las respuestas van con `enviarFlag` y `finalizarDuelo` cierra la partida. `desfaseReloj` corrige la diferencia de hora con el servidor para que el contrarreloj sea justo.
 
@@ -259,5 +248,3 @@
 **17. Flujo de duelo.** Los modos están en Practicar. El modo en línea exige sesión. Los dos jugadores ven los mismos retos y el marcador se actualiza en vivo. El resultado se guarda en las estadísticas locales y en Supabase, y se refleja en el ranking.
 
 **18. Hallazgos.** La captura muestra 3 estrellas, 0 pistas y +0 XP. Con el código actual esa misión da 100 XP, así que hay que reproducirlo antes de llamarlo bug: puede ser una build vieja o un parámetro que no llegó a la ruta. El texto de la lección tiene poco contraste. El ícono monocromo se ve vacío y hay que probarlo en Android 13 o superior. `mejor_tiempo` se guarda en SQLite pero no existe en `progreso_mision`, así que no se recupera en otro dispositivo.
-
-**19. Mapa del proyecto.** Conviene abrir el grafo en vivo y hacer zoom sobre `useJuego` para mostrar las tres comunidades que une. Con el esquema SQL ya incluido, el mapa tiene 568 nodos y 40 comunidades.
