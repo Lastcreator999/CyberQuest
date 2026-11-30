@@ -43,3 +43,7 @@ graphify-out/
 # generated native folders
 /ios
 /android
+
+# instrucciones locales de herramientas de desarrollo
+AGENTS.md
+.claude/
